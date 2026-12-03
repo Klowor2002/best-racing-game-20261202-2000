@@ -62,9 +62,9 @@ function placeOnGrid() {
   cars.forEach((car, i) => {
     const row = Math.floor(i / 2);
     const col = i % 2;
-    const s = Track.START_S - 44 - row * 46;
+    const s = Track.START_S - 42 - row * 62;
     const p = Track.pointAt(s);
-    const lat = (col === 0 ? -1 : 1) * (Track.HALF_WIDTH - 24);
+    const lat = (col === 0 ? -1 : 1) * (Track.HALF_WIDTH - 20);
     car.x = p.x + p.nx * lat;
     car.y = p.y + p.ny * lat;
     car.angle = p.angle;
@@ -257,6 +257,18 @@ function render() {
     muted,
   });
   if (mode === 'countdown') Hud.drawCountdown(ctx, lightsLit, false);
+  if (mode === 'race' || mode === 'countdown') {
+    const table = standings();
+    const leader = table[0];
+    Hud.drawStandings(ctx, table.map(car => ({
+      color: car.color,
+      shortName: car.name.split(' ')[0],
+      isPlayer: car.isPlayer,
+      gapText: car === leader
+        ? 'LAP ' + Math.min(car.lap, TOTAL_LAPS)
+        : '+' + Math.max(1, Math.round(leader.progress - car.progress)) + ' m',
+    })));
+  }
   if (mode === 'race' && goFlashT > 0) Hud.drawCountdown(ctx, 3, true);
   if (messageT > 0 && mode === 'race') Hud.drawMessage(ctx, message, messageSub);
   if (mode === 'finish') Hud.drawResults(ctx, standings(), currentPosition());
@@ -285,21 +297,22 @@ function setupShot() {
     countdownT = 1.9;
   } else if (SHOT === 'race') {
     mode = 'race';
-    raceTime = 96.82;
+    raceTime = 91.35;
+    // The pack spread across BOTH loops and the crossing, so one frame
+    // shows the whole field racing the whole track.
     const spots = [
-      { car: cars[0], prog: 1.52, lat: -14, speed: 268 },
-      { car: cars[1], prog: 1.47, lat: 16, speed: 258 },
-      { car: player, prog: 1.44, lat: -6, speed: 262 },
-      { car: cars[3], prog: 1.38, lat: 12, speed: 244 },
-      { car: cars[4], prog: 1.30, lat: -18, speed: 236 },
-      { car: cars[5], prog: 1.22, lat: 8, speed: 228 },
+      { car: cars[0], prog: 1.955, lat: -12, speed: 270 },
+      { car: cars[1], prog: 1.90, lat: 14, speed: 260 },
+      { car: player, prog: 1.85, lat: -6, speed: 255 },
+      { car: cars[3], prog: 1.78, lat: 12, speed: 244 },
+      { car: cars[4], prog: 1.55, lat: -16, speed: 236 },
+      { car: cars[5], prog: 1.42, lat: 8, speed: 228 },
     ];
     for (const s of spots) {
       placeCarAt(s.car, Track.START_S + s.prog * L, s.lat, s.speed, 0);
       s.car.progress = s.prog * L;
       s.car.lap = 2;
       s.car.lapStart = 48.4;
-      s.car.bestLap = 47.9 + Math.random() * 0; // fixed below per car
     }
     player.bestLap = 47.912;
     cars[0].bestLap = 47.655;

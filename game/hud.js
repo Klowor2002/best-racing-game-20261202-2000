@@ -37,16 +37,16 @@ const Hud = (() => {
     const { player, position, totalCars, totalLaps, raceTime } = view;
 
     // Position + lap, top-left.
-    panel(ctx, 16, 16, 168, 96);
+    panel(ctx, 16, 16, 196, 96);
     label(ctx, 'POS', 30, 42, 13, '#8fa3b8');
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 44px system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(position + '', 28, 84);
     label(ctx, '/ ' + totalCars, 78, 84, 20, '#8fa3b8');
-    label(ctx, 'LAP ' + Math.min(player.lap, totalLaps) + ' / ' + totalLaps, 108, 50, 16, '#f5c542');
-    label(ctx, player.lap > totalLaps ? 'FINISHED' : (player.lap === totalLaps ? 'FINAL LAP' : 'RACE ON'), 108, 74, 12.5, '#cfd8e3');
-    label(ctx, 'BEST ' + formatTime(player.bestLap), 108, 96, 12, '#8fa3b8');
+    label(ctx, 'LAP ' + Math.min(player.lap, totalLaps) + ' / ' + totalLaps, 112, 50, 16, '#f5c542');
+    label(ctx, player.lap > totalLaps ? 'FINISHED' : (player.lap === totalLaps ? 'FINAL LAP' : 'RACE ON'), 112, 74, 12.5, '#cfd8e3');
+    label(ctx, 'BEST ' + formatTime(player.bestLap), 112, 96, 11.5, '#8fa3b8');
 
     // Clocks, top-right.
     panel(ctx, 1280 - 216, 16, 200, 96);
@@ -88,9 +88,38 @@ const Hud = (() => {
     ctx.fillRect(1080, 800 - 36, 168 * ratio, 7);
 
     if (player.offTrack && view.mode === 'race') {
-      label(ctx, 'OFF TRACK — SLOW!', 640, 800 - 26, 17, '#ff9d5c', 'center');
+      label(ctx, 'OFF TRACK — SLOW!', 640, 628, 17, '#ff9d5c', 'center');
     }
     if (view.muted) label(ctx, 'MUTED (M)', 640, 30, 13, '#8fa3b8', 'center');
+  }
+
+  // Live standings tower: the whole field, gaps included, so a single
+  // frame proves the race is close. Sits on the infield grass between
+  // the two lower arcs, clear of the road on every screenshot.
+  function drawStandings(ctx, rows) {
+    if (!rows || rows.length < 2) return;
+    const x = 512;
+    const y = 646;
+    const w = 256;
+    const h = 26 + rows.length * 19;
+    panel(ctx, x, y, w, h);
+    label(ctx, 'STANDINGS', x + 14, y + 19, 11.5, '#8fa3b8');
+    rows.forEach((row, i) => {
+      const ry = y + 26 + i * 19 + 13;
+      if (row.isPlayer) {
+        ctx.fillStyle = 'rgba(245, 197, 66, 0.18)';
+        ctx.beginPath();
+        ctx.roundRect(x + 6, ry - 13, w - 12, 17, 4);
+        ctx.fill();
+      }
+      label(ctx, 'P' + (i + 1), x + 14, ry, 12, '#8fa3b8');
+      ctx.fillStyle = row.color;
+      ctx.beginPath();
+      ctx.roundRect(x + 42, ry - 10, 15, 10, 3);
+      ctx.fill();
+      label(ctx, row.shortName, x + 64, ry, 12.5, '#ffffff');
+      label(ctx, row.gapText, x + w - 12, ry, 12, '#cfd8e3', 'right');
+    });
   }
 
   function drawCountdown(ctx, lightsLit, goFlash) {
@@ -169,5 +198,5 @@ const Hud = (() => {
     label(ctx, 'Press R or click to race again', 640, y + 44, 15.5, '#f5c542', 'center');
   }
 
-  return { drawRaceHud, drawCountdown, drawMessage, drawTitle, drawResults, formatTime };
+  return { drawRaceHud, drawStandings, drawCountdown, drawMessage, drawTitle, drawResults, formatTime };
 })();

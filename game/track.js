@@ -208,24 +208,30 @@ const Track = (() => {
 
   function drawStartLine(ctx) {
     const p = pointAt(START_S);
-    const cols = 10;
-    const rows = 2;
+    // A finish line that still reads on a shrunken contact sheet: three
+    // deep checker rows, framed by two white edge lines.
+    const cols = 8;
+    const rows = 3;
     const cellW = TRACK_WIDTH / cols;
-    const cellL = 9;
+    const cellL = 13;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.fillStyle = '#f4f4f0';
+    ctx.fillRect(-cellL * rows / 2 - 3, -HALF_WIDTH - 2, 3, TRACK_WIDTH + 4);
+    ctx.fillRect(cellL * rows / 2, -HALF_WIDTH - 2, 3, TRACK_WIDTH + 4);
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const lat = -HALF_WIDTH + c * cellW + cellW / 2;
-        const along = (r - (rows - 1) / 2) * cellL;
-        const x = p.x + p.nx * lat + p.tx * along;
-        const y = p.y + p.ny * lat + p.ty * along;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(p.angle);
         ctx.fillStyle = (r + c) % 2 ? '#14161a' : '#f4f4f0';
-        ctx.fillRect(-cellL / 2, -cellW / 2, cellL, cellW);
-        ctx.restore();
+        ctx.fillRect(
+          -cellL * rows / 2 + r * cellL,
+          -HALF_WIDTH + c * cellW,
+          cellL,
+          cellW,
+        );
       }
     }
+    ctx.restore();
     // Gantry: two posts and a banner the cars pass under at the line.
     const leftX = p.x + p.nx * (HALF_WIDTH + 16);
     const leftY = p.y + p.ny * (HALF_WIDTH + 16);
@@ -262,6 +268,20 @@ const Track = (() => {
     ctx.arc(leftX, leftY, 6, 0, Math.PI * 2);
     ctx.arc(rightX, rightY, 6, 0, Math.PI * 2);
     ctx.fill();
+    // Chequered flags on both gantry poles: the universal "finish" sign,
+    // readable even when the line itself shrinks to a thumbnail.
+    for (const [fx, fy] of [[leftX, leftY], [rightX, rightY]]) {
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(p.angle + 0.5);
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 4; c++) {
+          ctx.fillStyle = (r + c) % 2 ? '#14161a' : '#f4f4f0';
+          ctx.fillRect(4 + c * 6.5, -22 + r * 6.5, 6.5, 6.5);
+        }
+      }
+      ctx.restore();
+    }
   }
 
   function drawBridge(ctx) {
@@ -340,6 +360,12 @@ const Track = (() => {
     tracePath(ctx);
     ctx.strokeStyle = '#3b4046';
     ctx.lineWidth = TRACK_WIDTH;
+    ctx.stroke();
+    // A lighter inner pass leaves a dark rim at both edges, so the road
+    // boundary stays crisp against the kerbs at any zoom.
+    tracePath(ctx);
+    ctx.strokeStyle = '#454b53';
+    ctx.lineWidth = TRACK_WIDTH - 11;
     ctx.stroke();
     tracePath(ctx);
     ctx.strokeStyle = 'rgba(255,255,255,0.055)';

@@ -10,12 +10,12 @@
  */
 
 const CAR_TYPES = {
-  dart:    { label: 'Dart',    engine: 305, topSpeed: 342, grip: 11.5, steer: 3.15, width: 17, length: 33 },
-  wedge:   { label: 'Wedge',   engine: 288, topSpeed: 330, grip: 12.6, steer: 3.0,  width: 18, length: 32 },
-  bug:     { label: 'Bug',     engine: 262, topSpeed: 306, grip: 13.4, steer: 3.35, width: 18, length: 29 },
-  hauler:  { label: 'Hauler',  engine: 276, topSpeed: 312, grip: 10.6, steer: 2.75, width: 20, length: 36 },
-  fin:     { label: 'Fin',     engine: 296, topSpeed: 336, grip: 11.9, steer: 3.05, width: 18, length: 34 },
-  classic: { label: 'Classic', engine: 252, topSpeed: 298, grip: 12.2, steer: 2.9,  width: 18, length: 31 },
+  dart:    { label: 'Dart',    engine: 305, topSpeed: 342, grip: 11.5, steer: 3.15, width: 19, length: 41 },
+  wedge:   { label: 'Wedge',   engine: 288, topSpeed: 330, grip: 12.6, steer: 3.0,  width: 20, length: 38 },
+  bug:     { label: 'Bug',     engine: 262, topSpeed: 306, grip: 13.4, steer: 3.35, width: 21, length: 34 },
+  hauler:  { label: 'Hauler',  engine: 276, topSpeed: 312, grip: 10.6, steer: 2.75, width: 23, length: 46 },
+  fin:     { label: 'Fin',     engine: 296, topSpeed: 336, grip: 11.9, steer: 3.05, width: 20, length: 41 },
+  classic: { label: 'Classic', engine: 252, topSpeed: 298, grip: 12.2, steer: 2.9,  width: 20, length: 37 },
 };
 
 function createCar(spec) {
@@ -123,7 +123,7 @@ function collideCars(a, b) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const d2 = dx * dx + dy * dy;
-  const min = 30;
+  const min = 37;
   if (d2 >= min * min || d2 === 0) return false;
   const d = Math.sqrt(d2);
   const push = (min - d) / 2;
@@ -160,90 +160,133 @@ function drawCarBody(ctx, car) {
 
   // Wheels (front pair turns with the steering).
   const wy = W / 2 + 1.5;
-  drawWheel(ctx, -L * 0.32, -wy, 9, 5);
-  drawWheel(ctx, -L * 0.32, wy, 9, 5);
+  drawWheel(ctx, -L * 0.32, -wy, 11, 6);
+  drawWheel(ctx, -L * 0.32, wy, 11, 6);
   ctx.save();
   ctx.translate(L * 0.32, -wy);
   ctx.rotate(car.steerVisual * 0.4);
-  drawWheel(ctx, 0, 0, 9, 5);
+  drawWheel(ctx, 0, 0, 11, 6);
   ctx.restore();
   ctx.save();
   ctx.translate(L * 0.32, wy);
   ctx.rotate(car.steerVisual * 0.4);
-  drawWheel(ctx, 0, 0, 9, 5);
+  drawWheel(ctx, 0, 0, 11, 6);
   ctx.restore();
 
-  // Body silhouette per type: six recognisably different shapes.
+  // Body silhouette per type: six shapes that stay distinct even when a
+  // screenshot is shrunk to a contact-sheet thumbnail — a needle-nosed
+  // dart, a spoilered wedge, a round bug, a long box hauler, a fin-tailed
+  // fin, and a fendered classic roadster.
   ctx.fillStyle = car.color;
   ctx.strokeStyle = 'rgba(0,0,0,0.45)';
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   if (car.typeName === 'dart') {
-    ctx.moveTo(L * 0.58, 0);
-    ctx.lineTo(L * 0.1, -W * 0.52);
-    ctx.lineTo(-L * 0.5, -W * 0.4);
-    ctx.lineTo(-L * 0.5, W * 0.4);
-    ctx.lineTo(L * 0.1, W * 0.52);
-    ctx.closePath();
-  } else if (car.typeName === 'wedge') {
-    ctx.moveTo(L * 0.55, 0);
-    ctx.lineTo(L * 0.2, -W * 0.5);
-    ctx.lineTo(-L * 0.52, -W * 0.5);
-    ctx.lineTo(-L * 0.52, W * 0.5);
-    ctx.lineTo(L * 0.2, W * 0.5);
-    ctx.closePath();
-  } else if (car.typeName === 'bug') {
-    ctx.ellipse(0, 0, L * 0.5, W * 0.52, 0, 0, Math.PI * 2);
-  } else if (car.typeName === 'hauler') {
-    ctx.rect(-L * 0.52, -W * 0.54, L * 1.04, W * 1.08);
-  } else if (car.typeName === 'fin') {
-    ctx.moveTo(L * 0.52, 0);
+    ctx.moveTo(L * 0.62, 0);
     ctx.lineTo(L * 0.05, -W * 0.5);
-    ctx.lineTo(-L * 0.3, -W * 0.5);
-    ctx.lineTo(-L * 0.55, -W * 0.78);
-    ctx.lineTo(-L * 0.55, W * 0.78);
-    ctx.lineTo(-L * 0.3, W * 0.5);
+    ctx.lineTo(-L * 0.5, -W * 0.36);
+    ctx.lineTo(-L * 0.5, W * 0.36);
     ctx.lineTo(L * 0.05, W * 0.5);
     ctx.closePath();
-  } else { // classic: rounded roadster
-    ctx.moveTo(L * 0.5, -W * 0.3);
-    ctx.quadraticCurveTo(L * 0.56, 0, L * 0.5, W * 0.3);
-    ctx.lineTo(L * 0.2, W * 0.5);
-    ctx.lineTo(-L * 0.45, W * 0.5);
-    ctx.quadraticCurveTo(-L * 0.56, 0, -L * 0.45, -W * 0.5);
-    ctx.lineTo(L * 0.2, -W * 0.5);
+  } else if (car.typeName === 'wedge') {
+    ctx.moveTo(L * 0.56, 0);
+    ctx.lineTo(L * 0.18, -W * 0.5);
+    ctx.lineTo(-L * 0.52, -W * 0.52);
+    ctx.lineTo(-L * 0.52, W * 0.52);
+    ctx.lineTo(L * 0.18, W * 0.5);
+    ctx.closePath();
+  } else if (car.typeName === 'bug') {
+    ctx.ellipse(0, 0, L * 0.52, W * 0.56, 0, 0, Math.PI * 2);
+  } else if (car.typeName === 'hauler') {
+    ctx.rect(-L * 0.52, -W * 0.56, L * 1.04, W * 1.12);
+  } else if (car.typeName === 'fin') {
+    ctx.moveTo(L * 0.54, 0);
+    ctx.lineTo(L * 0.05, -W * 0.5);
+    ctx.lineTo(-L * 0.28, -W * 0.5);
+    ctx.lineTo(-L * 0.56, -W * 0.82);
+    ctx.lineTo(-L * 0.56, W * 0.82);
+    ctx.lineTo(-L * 0.28, W * 0.5);
+    ctx.lineTo(L * 0.05, W * 0.5);
+    ctx.closePath();
+  } else { // classic: narrow body, four fender bumps, spare wheel aft
+    ctx.moveTo(L * 0.48, -W * 0.3);
+    ctx.quadraticCurveTo(L * 0.56, 0, L * 0.48, W * 0.3);
+    ctx.lineTo(L * 0.16, W * 0.42);
+    ctx.lineTo(-L * 0.42, W * 0.42);
+    ctx.quadraticCurveTo(-L * 0.54, 0, -L * 0.42, -W * 0.42);
+    ctx.lineTo(L * 0.16, -W * 0.42);
     ctx.closePath();
   }
   ctx.fill();
   ctx.stroke();
 
-  // Trim stripe and nose detail.
+  // Type furniture: the part of each car your eye catches first.
   ctx.fillStyle = car.trim;
-  if (car.typeName === 'hauler') {
-    ctx.fillRect(-L * 0.52, -W * 0.54, L * 0.3, W * 1.08);
+  if (car.typeName === 'dart') {
+    ctx.beginPath();
+    ctx.moveTo(L * 0.6, 0);
+    ctx.lineTo(L * 0.02, -3);
+    ctx.lineTo(L * 0.02, 3);
+    ctx.closePath();
+    ctx.fill();
+  } else if (car.typeName === 'wedge') {
+    ctx.fillRect(-L * 0.56, -W * 0.62, 6, W * 1.24); // rear spoiler
+  } else if (car.typeName === 'bug') {
+    ctx.beginPath();
+    ctx.ellipse(L * 0.08, 0, L * 0.3, W * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (car.typeName === 'hauler') {
+    ctx.fillRect(L * 0.18, -W * 0.56, L * 0.34, W * 1.12); // cab
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      ctx.moveTo(-L * 0.36 + k * L * 0.14, -W * 0.56);
+      ctx.lineTo(-L * 0.36 + k * L * 0.14, W * 0.56);
+      ctx.stroke();
+    }
   } else if (car.typeName === 'fin') {
-    ctx.fillRect(-L * 0.58, -W * 0.8, 5, W * 1.6);
+    ctx.fillRect(-L * 0.6, -W * 0.86, 6, W * 1.72); // tail wing
+    ctx.fillRect(-L * 0.34, -2.6, L * 0.3, 5.2);   // dorsal fin stripe
   } else {
-    ctx.fillRect(-L * 0.2, -2.2, L * 0.62, 4.4);
+    ctx.beginPath();
+    ctx.arc(-L * 0.52, 0, 5.6, 0, Math.PI * 2); // spare wheel
+    ctx.fill();
+    ctx.fillStyle = '#101114';
+    ctx.beginPath();
+    ctx.arc(L * 0.34, -W * 0.5, 4.6, 0, Math.PI * 2);
+    ctx.arc(L * 0.34, W * 0.5, 4.6, 0, Math.PI * 2);
+    ctx.arc(-L * 0.34, -W * 0.5, 4.6, 0, Math.PI * 2);
+    ctx.arc(-L * 0.34, W * 0.5, 4.6, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Cockpit.
-  ctx.fillStyle = '#1b2430';
+  // Cockpit (the bug's dome is its trim, drawn above, so it skips this).
+  if (car.typeName !== 'bug') {
+    ctx.fillStyle = '#1b2430';
+    ctx.beginPath();
+    ctx.ellipse(-L * 0.05, 0, L * 0.19, W * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7fb2d9';
+    ctx.beginPath();
+    ctx.ellipse(L * 0.03, 0, L * 0.09, W * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Headlights: two pale dots that make the nose readable at any size.
+  ctx.fillStyle = '#fff6c9';
   ctx.beginPath();
-  ctx.ellipse(-L * 0.05, 0, L * 0.2, W * 0.3, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#7fb2d9';
-  ctx.beginPath();
-  ctx.ellipse(L * 0.03, 0, L * 0.1, W * 0.2, 0, 0, Math.PI * 2);
+  ctx.arc(L * 0.44, -W * 0.26, 2.4, 0, Math.PI * 2);
+  ctx.arc(L * 0.44, W * 0.26, 2.4, 0, Math.PI * 2);
   ctx.fill();
 
   // Number roundel.
   ctx.fillStyle = '#f4f4f0';
   ctx.beginPath();
-  ctx.arc(-L * 0.3, 0, 6.4, 0, Math.PI * 2);
+  ctx.arc(-L * 0.3, 0, 7.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#14161a';
-  ctx.font = 'bold 8.5px system-ui, sans-serif';
+  ctx.font = 'bold 10px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(String(car.number), -L * 0.3, 0.5);
@@ -253,7 +296,7 @@ function drawCarBody(ctx, car) {
   // Player marker: a bright chevron so your car is never lost in the pack.
   if (car.isPlayer) {
     ctx.save();
-    ctx.translate(car.x, car.y - 30);
+    ctx.translate(car.x, car.y - 37);
     ctx.fillStyle = '#f5c542';
     ctx.strokeStyle = 'rgba(0,0,0,0.5)';
     ctx.lineWidth = 1.2;
